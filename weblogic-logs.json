@@ -1,0 +1,17 @@
+{
+    "id":  "weblogic-logs",
+    "name":  "WebLogic Logs",
+    "statusPage":  "",
+    "checkedAt":  "2026-12-05T16:08:21Z",
+    "level":  "none",
+    "overall":  {
+                    "indicator":  "none",
+                    "description":  "6 servers silent for over 24 h with no decommission CR found, not counted"
+                },
+    "open":  [
+
+             ],
+    "recent":  [
+
+               ]
+}
