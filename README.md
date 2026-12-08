@@ -190,6 +190,14 @@ shows `"purpose"` after the vendor's name (e.g. "AWS - SaaS (Public Cloud Enviro
 incidents (same filters as the Slack posts) and the last few closed ones. It refreshes itself
 every minute. A service whose data is over 20 minutes old shows as "No recent data".
 
+**WebLogic check watch.** The WebLogic Logs tile is fed by a utility server inside CMiC's
+network (CMiC-Hosting-Support/log-monitoring), not by this workflow. If that server stops
+sending results, `watch-weblogic-check.ps1` (run by the publish job) posts to #hostingsupport:
+once when the results are over 30 minutes old, a reminder every 24 hours while they stay old,
+and once when they're back. It needs the repository secret `SLACK_WEBHOOK_URL_WEBLOGIC`, the
+webhook of the Slack app the WebLogic check posts as. Without it, the run log only shows what it
+would post. What it already posted is kept in the `status-data` branch as `weblogic-watch.json`.
+
 - **(?) help icon** next to every name. Hover shows a one-sentence summary; a click opens
   `site/help.html` at that service's full description. The text comes from `"about"` (one
   sentence: what it checks and what an outage means) and `"details"` (the full description) in
