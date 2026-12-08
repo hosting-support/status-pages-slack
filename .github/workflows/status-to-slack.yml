@@ -188,9 +188,20 @@ jobs:
         run: |
           if git fetch --depth=1 origin status-data; then
             git show FETCH_HEAD:status.json > previous-status.json
+            # what the WebLogic watch below already posted (missing before its first run)
+            git show FETCH_HEAD:weblogic-watch.json > previous-weblogic-watch.json 2>/dev/null || rm -f previous-weblogic-watch.json
           else
             echo "No status-data branch yet; starting fresh"
           fi
+
+      # Slack alert when the WebLogic check itself stops sending results, and when it's back
+      # (watch-weblogic-check.ps1). From Dec 5 to Dec 8 2026 it was down for 3 days unnoticed.
+      - name: Watch the WebLogic check
+        continue-on-error: true      # never stops the status page from updating
+        shell: pwsh
+        env:
+          SLACK_WEBHOOK_URL_WEBLOGIC: ${{ secrets.SLACK_WEBHOOK_URL_WEBLOGIC }}
+        run: ./watch-weblogic-check.ps1 -StateIn previous-weblogic-watch.json -StateOut weblogic-watch.json
 
       - name: Build status page
         shell: pwsh
@@ -209,9 +220,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir data && cp _site/status.json data/ && cd data
+          mkdir data && cp _site/status.json data/
+          # the WebLogic watch's state; if that step failed, carry the previous one forward
+          cp weblogic-watch.json data/ 2>/dev/null || cp previous-weblogic-watch.json data/weblogic-watch.json 2>/dev/null || true
+          cd data
           git init -q -b status-data
-          git add status.json
+          git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Status at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status-data
