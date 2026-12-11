@@ -126,6 +126,8 @@
      incidents list turns bullets off for everything inside it */
   ul.incidents ul.affects-list { list-style: disc; margin: 4px 0 0; padding-left: 20px; font-size: 14px; }
   ul.incidents ul.affects-list li { border-top: 0; padding-top: 0; }
+  /* items under a tile's note (WebLogic: silent servers, not counted), muted like the note */
+  .card ul.note-list { list-style: disc; margin: 2px 0 2px; padding-left: 20px; font-size: 13px; color: var(--muted); }
   .quiet { color: var(--muted); font-size: 13px; margin-top: 10px; }
   /* acknowledged incident: dimmed, with who/when/comment in a green box */
   ul.incidents li.acked .inc-title, ul.incidents li.acked .inc-meta { opacity: .7; }
@@ -370,9 +372,18 @@
     const sub = [];
     // the vendor's own headline; it can disagree with the badge, which follows the filters
     // (CMiC's own checks have no vendor page; their headline is a note of their own)
-    if (s.overall && s.overall.description) sub.push(s.statusPage ? `Vendor page: ${s.overall.description}` : s.overall.description);
-    sub.push(`checked ${ago(s.checkedAt)}`);
-    c.append(el('div', { class: 'sub', textContent: sub.join(' · ') }));
+    // A note with items (WebLogic: the short names of the silent servers) gets its own line, the
+    // items as bullets under it, then "checked ..."
+    const items = (s.overall && s.overall.items) || [];
+    if (s.overall && s.overall.description && items.length) {
+      c.append(el('div', { class: 'sub', textContent: s.overall.description }),
+        el('ul', { class: 'note-list' }, ...items.map(t => el('li', { textContent: t }))),
+        el('div', { class: 'sub', textContent: `checked ${ago(s.checkedAt)}` }));
+    } else {
+      if (s.overall && s.overall.description) sub.push(s.statusPage ? `Vendor page: ${s.overall.description}` : s.overall.description);
+      sub.push(`checked ${ago(s.checkedAt)}`);
+      c.append(el('div', { class: 'sub', textContent: sub.join(' · ') }));
+    }
 
     const open = s.open || [];
     if (open.length) {
