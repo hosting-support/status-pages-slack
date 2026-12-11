@@ -1,0 +1,31 @@
+{
+  "name": "WebLogic Logs",
+  "purpose": "AWS SaaS server logs",
+  "about": "Checks CMiC's AWS SaaS WebLogic log index for servers whose logs stopped updating; a growing count can mean servers or their log copying have stopped.",
+  "details": "Runs on a server inside CMiC's network (the log index is VPN only) and counts servers whose log folder hasn't changed for 30 minutes. Servers silent for over a day are left out of the count. The tile lists the short names of the servers not updating (such as api-prod04, without the -aws-use01 ending every server shares); full server names, the log index address and the full detail go to Slack only. A rising count can mean application servers, or the copying of their logs, have stopped.",
+  "group": "CMiC Internal Checks",
+  "groupOrder": 4,
+  "provider": "weblogiclogs",
+  "url": "",
+  "label": ":scroll: *WebLogic Logs (AWS us-east-1)*",
+  "categories": [],
+  "minImpact": "none",
+  "skipUntagged": false,
+  "skipOverallStatus": true,
+  "includeMaintenance": false,
+  "components": [],
+  "logs": {
+    "staleMinutes": 30,
+    "silentAfterHours": 24,
+    "ignoreOlderThanDays": 14,
+    "ignoreServers": [],
+    "minorUpToPercent": 5,
+    "majorUpToPercent": 15,
+    "timeZone": "Eastern Standard Time"
+  },
+  "pause": {
+    "channel": "hostingsupport",
+    "defaultHours": 4,
+    "maxHours": 72
+  }
+}
