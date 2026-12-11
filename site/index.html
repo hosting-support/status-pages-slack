@@ -101,6 +101,8 @@
   }
   .help:hover, .help:focus-visible { border-color: var(--maintenance); color: var(--maintenance); outline: none; }
   .chip-head .help { width: 14px; height: 14px; font-size: 10px; margin-left: 0; align-self: center; }
+  /* the (?) after the page title: opens help.html at the top, the list of every tile */
+  .help-title { width: 20px; height: 20px; font-size: 13px; margin-left: 8px; vertical-align: 4px; }
   #tip {
     position: fixed; z-index: 20; max-width: 340px; padding: 8px 10px; border-radius: 8px;
     background: var(--text); color: var(--bg); font-size: 13px; font-weight: 400; line-height: 1.4;
@@ -200,7 +202,7 @@
 <body>
 <main>
   <header>
-    <h1>CMiC Vendors Status</h1>
+    <h1>CMiC Vendors Status<a class="help help-title" href="help.html" aria-label="What each tile checks" data-tip="What every tile on this page checks, and what an outage there means for CMiC." data-more="Click to open the help page">?</a></h1>
     <span class="meta">Refreshes every minute</span>
   </header>
   <div id="health" class="health" hidden><span class="dot"></span><span id="health-text"></span></div>
@@ -296,7 +298,7 @@
   }
   const tip = el('div', { id: 'tip', role: 'tooltip' }); tip.hidden = true; document.body.append(tip);
   const showTip = (a) => {
-    tip.replaceChildren(a.dataset.tip, el('span', { class: 'tip-more', textContent: 'Click for the full description' }));
+    tip.replaceChildren(a.dataset.tip, el('span', { class: 'tip-more', textContent: a.dataset.more || 'Click for the full description' }));
     tip.hidden = false;
     const r = a.getBoundingClientRect(), t = tip.getBoundingClientRect();
     const left = Math.max(8, Math.min(r.left + r.width / 2 - t.width / 2, innerWidth - t.width - 8));
