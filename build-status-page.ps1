@@ -213,6 +213,8 @@ foreach ($s in $list) {
     }
     $live = @($s.open | Where-Object { -not $_.ack })
     foreach ($i in $live | Where-Object { $_.kind -ne 'Maintenance' }) {
+        # "info" (WebLogic: 1-2 servers not updating) is below minor: the page shows it as Info
+        if ([string]$i.impact -eq 'info') { if ($level -eq 'none') { $level = 'info' }; continue }
         $r = [Math]::Max(1, [int]$impactRank[[string]$i.impact])
         if ($r -gt $impactRank[$level]) { $level = @('none', 'minor', 'major', 'critical')[$r] }
     }
