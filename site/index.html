@@ -7,19 +7,19 @@
 <style>
   :root {
     --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6675; --line: #e3e6ec;
-    --none: #2eb67d; --minor: #d9a21b; --major: #e8711c; --critical: #e01e5a; --maintenance: #1d9bd1; --stale: #9aa1ad;
+    --none: #2eb67d; --minor: #d9a21b; --major: #e8711c; --critical: #e01e5a; --maintenance: #1d9bd1; --stale: #9aa1ad; --info: #5b6cd6;
   }
   /* --accent is set per banner / card; --tint is a light wash of it */
   .banner, .card { --tint: color-mix(in srgb, var(--accent) 12%, var(--card)); }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #12151b; --card: #1b1f27; --text: #e7e9ee; --muted: #9aa3b2; --line: #2a303b;
-      --minor: #ecb22e; --major: #f38020;
+      --minor: #ecb22e; --major: #f38020; --info: #8b97ee;
     }
   }
   :root[data-theme="dark"] {
     --bg: #12151b; --card: #1b1f27; --text: #e7e9ee; --muted: #9aa3b2; --line: #2a303b;
-    --minor: #ecb22e; --major: #f38020;
+    --minor: #ecb22e; --major: #f38020; --info: #8b97ee;
   }
   * { box-sizing: border-box; }
   body {
@@ -122,6 +122,10 @@
   ul.incidents li { border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
   .inc-title { font-weight: 600; }
   .inc-meta { color: var(--muted); font-size: 13px; }
+  /* every affected item as a bullet (LIST_AFFECTS tiles); list-style is set again because the
+     incidents list turns bullets off for everything inside it */
+  ul.incidents ul.affects-list { list-style: disc; margin: 4px 0 0; padding-left: 20px; font-size: 14px; }
+  ul.incidents ul.affects-list li { border-top: 0; padding-top: 0; }
   .quiet { color: var(--muted); font-size: 13px; margin-top: 10px; }
   /* acknowledged incident: dimmed, with who/when/comment in a green box */
   ul.incidents li.acked .inc-title, ul.incidents li.acked .inc-meta { opacity: .7; }
@@ -223,6 +227,9 @@
 
   const MAX_OPEN = 3;          // open incidents shown on a tile before "Show N more"
   const BANNER_SKIPS = ['CMiC Internal Checks', 'Public Cloud APIs'];   // sections the top banner leaves out (it counts vendors)
+  // tiles whose open incidents list every affected item as bullets (WebLogic: the short names
+  // of the servers not updating), instead of the first 4 and "+N more"
+  const LIST_AFFECTS = ['weblogic-logs'];
   // sections shown as small chips instead of full tiles; "Show full tiles" switches one back,
   // remembered in this browser
   const COMPACT_SECTIONS = ['Public Cloud APIs'];
@@ -236,6 +243,7 @@
   const STALE_MINUTES = 20;   // the workflow runs every 5 min; older than this means it stopped
   const LEVELS = {
     none:        { label: 'Operational',  rank: 0 },
+    info:        { label: 'Info',         rank: 1 },   // WebLogic: 1-2 servers not updating
     maintenance: { label: 'Maintenance',  rank: 1 },
     minor:       { label: 'Minor issue',  rank: 2 },
     major:       { label: 'Major issue',  rank: 3 },
@@ -270,10 +278,14 @@
   };
   const accent = (level) =>`var(--${level === 'stale' ? 'stale' : level})`;
 
-  function incidentItem(i) {
-    const affects = (i.affects || []).slice(0, 4).join(', ') + ((i.affects || []).length > 4 ? ` +${i.affects.length - 4} more` : '');
+  // asList: every affected item as a bullet under the incident (LIST_AFFECTS tiles), instead of
+  // the first 4 on the meta line and "+N more"
+  function incidentItem(i, asList = false) {
+    const all = i.affects || [];
+    const affects = asList ? '' : all.slice(0, 4).join(', ') + (all.length > 4 ? ` +${all.length - 4} more` : '');
     const meta = [i.status, i.impactText && `impact: ${i.impactText}`, affects, ago(i.updated)].filter(Boolean).join(' · ');
     const li = el('li', {}, el('div', { class: 'inc-title' }, link(i.title, i.url)), el('div', { class: 'inc-meta', textContent: meta }));
+    if (asList && all.length) li.append(el('ul', { class: 'affects-list' }, ...all.map(a => el('li', { textContent: a }))));
     // acknowledged with a check-mark reaction in Slack: doesn't count toward the tile's status
     if (i.ack) {
       const by = (i.ack.by || []).join(', ');
@@ -364,11 +376,12 @@
 
     const open = s.open || [];
     if (open.length) {
-      c.append(el('ul', { class: 'incidents' }, ...open.slice(0, MAX_OPEN).map(incidentItem)));
+      const item = (i) => incidentItem(i, LIST_AFFECTS.includes(s.id));
+      c.append(el('ul', { class: 'incidents' }, ...open.slice(0, MAX_OPEN).map(item)));
       if (open.length > MAX_OPEN) {
         const more = el('details', { class: 'more' },
           el('summary', { textContent: `Show ${open.length - MAX_OPEN} more open` }),
-          el('ul', { class: 'incidents' }, ...open.slice(MAX_OPEN).map(incidentItem)));
+          el('ul', { class: 'incidents' }, ...open.slice(MAX_OPEN).map(item)));
         if (expanded.has(s.id)) more.open = true;
         more.addEventListener('toggle', () => { more.open ? expanded.add(s.id) : expanded.delete(s.id); });
         c.append(more);

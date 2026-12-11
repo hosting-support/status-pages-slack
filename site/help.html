@@ -9,17 +9,17 @@
 <style>
   :root {
     --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6675; --line: #e3e6ec;
-    --none: #2eb67d; --minor: #d9a21b; --major: #e8711c; --critical: #e01e5a; --maintenance: #1d9bd1; --stale: #9aa1ad;
+    --none: #2eb67d; --minor: #d9a21b; --major: #e8711c; --critical: #e01e5a; --maintenance: #1d9bd1; --stale: #9aa1ad; --info: #5b6cd6;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #12151b; --card: #1b1f27; --text: #e7e9ee; --muted: #9aa3b2; --line: #2a303b;
-      --minor: #ecb22e; --major: #f38020;
+      --minor: #ecb22e; --major: #f38020; --info: #8b97ee;
     }
   }
   :root[data-theme="dark"] {
     --bg: #12151b; --card: #1b1f27; --text: #e7e9ee; --muted: #9aa3b2; --line: #2a303b;
-    --minor: #ecb22e; --major: #f38020;
+    --minor: #ecb22e; --major: #f38020; --info: #8b97ee;
   }
   * { box-sizing: border-box; }
   html { scroll-padding-top: 16px; }
@@ -76,7 +76,7 @@
 (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('theme') === 'light' || params.get('theme') === 'dark') document.documentElement.dataset.theme = params.get('theme');
-  const LABELS = { none: 'Operational', maintenance: 'Maintenance', minor: 'Minor issue', major: 'Major issue', critical: 'Critical' };
+  const LABELS = { none: 'Operational', info: 'Info', maintenance: 'Maintenance', minor: 'Minor issue', major: 'Major issue', critical: 'Critical' };
 
   const el = (tag, props = {}, ...children) => {
     const n = document.createElement(tag);
