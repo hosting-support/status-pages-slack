@@ -1,0 +1,32 @@
+{
+    "id":  "weblogic-logs",
+    "name":  "WebLogic Logs",
+    "statusPage":  "",
+    "checkedAt":  "2026-12-26T15:09:16Z",
+    "level":  "none",
+    "overall":  {
+                    "description":  "13 servers silent for over 24 h with no decommission CR found, not counted",
+                    "items":  [
+                                  "app-prod29",
+                                  "app-prod31",
+                                  "app-prod37",
+                                  "app-prod293",
+                                  "app-prod101",
+                                  "app-prod103",
+                                  "app-prod107",
+                                  "app-prod109",
+                                  "app-prod43",
+                                  "app-prod47",
+                                  "app-prod59",
+                                  "app-prod61",
+                                  "app-prod97"
+                              ],
+                    "indicator":  "none"
+                },
+    "open":  [
+
+             ],
+    "recent":  [
+
+               ]
+}
