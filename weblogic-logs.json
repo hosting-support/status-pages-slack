@@ -1,0 +1,21 @@
+{
+    "id":  "weblogic-logs",
+    "name":  "WebLogic Logs",
+    "statusPage":  "",
+    "checkedAt":  "2027-01-02T21:54:26Z",
+    "level":  "none",
+    "overall":  {
+                    "description":  "22 servers with no logs expected (confirmed by DBAS), not counted",
+                    "items":  [
+                                  "To be decommissioned after New Year (13): app-prod29, app-prod31, app-prod37, app-prod293, app-prod101, app-prod103, app-prod107, app-prod109, app-prod43, app-prod47, app-prod59, app-prod61, app-prod97",
+                                  "Turned off for the holidays (9): app-prod263, app-prod271, app-prod311, app-prod317, app-prod331, app-prod337, app-prod241, app-prod251, app-prod48"
+                              ],
+                    "indicator":  "none"
+                },
+    "open":  [
+
+             ],
+    "recent":  [
+
+               ]
+}
